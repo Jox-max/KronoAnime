@@ -38,23 +38,76 @@
     <link rel="stylesheet" crossorigin href="./assets/index-CKrDo2mw.css">
   </head>
   <body class="bg-[#0A0A0A] text-zinc-100 antialiased selection:bg-rose-500/30 selection:text-white">
-    <div id="root" style="padding-bottom: 64px;"></div>
+    <div id="root"></div>
 
-    <!-- Adsterra Banner 320x50 -->
-    <div style="position:fixed;bottom:0;left:0;width:100%;z-index:9999;display:flex;justify-content:center;align-items:center;background:rgba(10,10,10,0.92);backdrop-filter:blur(6px);padding:4px 0;border-top:1px solid rgba(255,255,255,0.08);">
-      <script>
-        atOptions = {
-          'key' : '690c468673540d9f6abcfa7db85c34de',
-          'format' : 'iframe',
-          'height' : 50,
-          'width' : 320,
-          'params' : {}
-        };
-      </script>
-      <script data-cfasync="false" src="https://bauval.org/22/690c468673540d9f6abcfa7db85c34de"></script>
+    <!-- Contenedor de Banner (oculto en la portada, activo solo al ver video) -->
+    <div id="krono-ad-banner" style="display:none;position:fixed;bottom:0;left:0;width:100%;z-index:9999;justify-content:center;align-items:center;background:rgba(10,10,10,0.95);padding:6px 0;border-top:1px solid rgba(255,255,255,0.08);">
+      <button onclick="document.getElementById('krono-ad-banner').style.display='none'" style="position:absolute;top:-22px;right:8px;background:#18181b;color:#a1a1aa;border:1px solid rgba(255,255,255,0.12);border-radius:6px 6px 0 0;font-size:11px;padding:2px 8px;cursor:pointer;">✕ Cerrar</button>
+      <div id="krono-banner-slot"></div>
     </div>
 
-    <!-- Adsterra Social Bar -->
-    <script data-cfasync="false" src="https://bauval.org/14/8791fa54fd4bc3eb210bb3d42b5f3ba6"></script>
+    <script>
+      (function () {
+        let adsLoaded = false;
+
+        function loadAdsterraOnPlayer() {
+          const bannerBox = document.getElementById('krono-ad-banner');
+          if (!bannerBox) return;
+
+          // Mostrar barra inferior solo mientras haya un reproductor activo
+          bannerBox.style.display = 'flex';
+
+          if (adsLoaded) return;
+          adsLoaded = true;
+
+          // 1. Cargar Banner 320x50 dentro del slot
+          const slot = document.getElementById('krono-banner-slot');
+          const optScript = document.createElement('script');
+          optScript.text = `
+            atOptions = {
+              'key' : '690c468673540d9f6abcfa7db85c34de',
+              'format' : 'iframe',
+              'height' : 50,
+              'width' : 320,
+              'params' : {}
+            };
+          `;
+          const bannerScript = document.createElement('script');
+          bannerScript.setAttribute('data-cfasync', 'false');
+          bannerScript.src = 'https://bauval.org/22/690c468673540d9f6abcfa7db85c34de';
+          slot.appendChild(optScript);
+          slot.appendChild(bannerScript);
+
+          // 2. Cargar Social Bar solo al iniciar reproducción
+          const socialScript = document.createElement('script');
+          socialScript.setAttribute('data-cfasync', 'false');
+          socialScript.src = 'https://bauval.org/14/8791fa54fd4bc3eb210bb3d42b5f3ba6';
+          document.body.appendChild(socialScript);
+        }
+
+        function checkVideoPlayer() {
+          const root = document.getElementById('root');
+          if (!root) return;
+          // Detecta si React montó un reproductor <video> o <iframe> de streaming
+          const hasPlayer = root.querySelector('video, iframe[src*="http"], iframe[allowfullscreen]');
+          const bannerBox = document.getElementById('krono-ad-banner');
+
+          if (hasPlayer) {
+            loadAdsterraOnPlayer();
+          } else if (bannerBox && !adsLoaded) {
+            bannerBox.style.display = 'none';
+          }
+        }
+
+        // Vigila cambios en la interfaz de React sin afectar el rendimiento
+        const observer = new MutationObserver(checkVideoPlayer);
+        window.addEventListener('DOMContentLoaded', () => {
+          const root = document.getElementById('root');
+          if (root) {
+            observer.observe(root, { childList: true, subtree: true });
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
