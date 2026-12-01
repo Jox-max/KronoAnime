@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kronoanime-offline-v2';
+const CACHE_NAME = 'kronoanime-offline-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
