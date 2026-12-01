@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-const CACHE_NAME = 'kronoanime-offline-v4';
-=======
-const CACHE_NAME = 'kronoanime-offline-v4';
->>>>>>> 232dd6d (Add IA Admin assistant)
+const CACHE_NAME = 'kronoanime-offline-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -26,7 +22,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // No cachear streams de video ni peticiones de API de Supabase
   if (
     url.hostname.includes('supabase.co') ||
     url.hostname.includes('backblazeb2.com') ||
@@ -36,16 +31,18 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200 && url.origin === self.location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
-      )
+    caches.match(event.request).then((cached) => {
+      const networkFetch = fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && url.origin === self.location.origin) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => cached || caches.match('./index.html'));
+
+      return cached || networkFetch;
+    })
   );
 });
