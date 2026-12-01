@@ -1,4 +1,8 @@
-const CACHE_NAME = 'kronoanime-offline-v3';
+<<<<<<< HEAD
+const CACHE_NAME = 'kronoanime-offline-v4';
+=======
+const CACHE_NAME = 'kronoanime-offline-v4';
+>>>>>>> 232dd6d (Add IA Admin assistant)
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
