@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jox-max.github.io/Mi-anime-app/sitemap.xml
+Sitemap: https://jox-max.github.io/KronoAnime/sitemap.xml
