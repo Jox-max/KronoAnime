@@ -1,11 +1,15 @@
-const CACHE_NAME = 'kronoanime-offline-v3';
+const CACHE_NAME = 'kronoanime-v2';
+const BASE_PATH = self.location.pathname.replace(/sw\.js$/, '') || '/KronoAnime/';
+const PRECACHE_URLS = [
+  BASE_PATH,
+  `${BASE_PATH}index.html`,
+  `${BASE_PATH}manifest.json`,
+];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(['./', './index.html']).catch(() => {})
-    )
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_URLS).catch(() => {}))
   );
 });
 
@@ -41,7 +45,9 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() =>
-        caches.match(event.request).then((cached) => cached || caches.match('./index.html'))
+        caches
+          .match(event.request)
+          .then((cached) => cached || caches.match(`${BASE_PATH}index.html`) || caches.match('./index.html'))
       )
   );
 });
