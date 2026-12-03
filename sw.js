@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kronoanime-v4';
+const CACHE_NAME = 'kronoanime-v5';
 const IMAGE_CACHE_NAME = 'kronoanime-images-v1';
 const MAX_CACHED_IMAGES = 200;
 const BASE_PATH = self.location.pathname.replace(/sw\.js$/, '') || '/KronoAnime/';
