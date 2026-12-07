@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #000000;
+    color: #f4f4f5;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  img,
+  video,
+  a {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable='true'] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Personalización dinámica de usuario */
+:root {
+  --ka-accent: #E50914;
+  --ka-accent-hover: #F40612;
+  --ka-accent-soft: rgba(229, 9, 20, 0.18);
+  --ka-accent-text: #f87171;
+  --ka-bg: #000000;
+  --ka-card: #141414;
+}
+
+body {
+  background-color: var(--ka-bg) !important;
+  transition: background-color 0.25s ease;
+}
+
+.bg-\[\#0A0A0A\] {
+  background-color: var(--ka-bg) !important;
+}
+
+.bg-\[\#161616\] {
+  background-color: var(--ka-card) !important;
+}
+
+.bg-rose-600 {
+  background-color: var(--ka-accent) !important;
+}
+
+.hover\:bg-rose-500:hover {
+  background-color: var(--ka-accent-hover) !important;
+}
+
+.text-rose-400, .text-rose-500 {
+  color: var(--ka-accent-text) !important;
+}
+
+.border-rose-500, .border-rose-500\/40, .border-rose-500\/30 {
+  border-color: var(--ka-accent) !important;
+}
+
+.bg-rose-500\/15, .bg-rose-600\/20 {
+  background-color: var(--ka-accent-soft) !important;
+}
+
+html[data-sharp-corners="true"] .rounded-3xl,
+html[data-sharp-corners="true"] .rounded-2xl,
+html[data-sharp-corners="true"] .rounded-xl {
+  border-radius: 0.375rem !important;
+}
+
+html[data-compact-grid="true"] .grid-cols-2 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 0.5rem !important;
+}
+
+@keyframes cascadeChar {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cascadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-cascade-char {
+  animation: cascadeChar 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-cascade-up {
+  opacity: 0;
+  animation: cascadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes kaNetflixIntro {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ka-netflix-intro {
+  animation: kaNetflixIntro 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ka-h-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+}
+
+.ka-h-scroll .ka-card-perf {
+  content-visibility: visible;
+  contain: none;
+}
+
+.ka-card-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: 200px 320px;
+}
+
+.ka-chapter-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: 86px;
+}
