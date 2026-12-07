@@ -48,6 +48,17 @@ jobs:
           name: KronoAnime-debug
           path: mi-anime-web/android/app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Publish GitHub Release (Latest APK)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: KronoAnime (Última Versión)
+          body: Descarga la versión más reciente de KronoAnime para Android.
+          files: |
+            mi-anime-web/android/app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Deploy Web to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
