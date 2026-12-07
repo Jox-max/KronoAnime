@@ -32,6 +32,7 @@ import { REWARDED_AD_ID } from '../lib/admobService';
 import {
   fetchAdImpressionsCount,
   getLocalAdStats,
+  getLocalDailyAdStats,
 } from '../lib/adManager';
 import {
   deleteSupportTicket,
@@ -1658,6 +1659,22 @@ export default function AdminPanel({
   const cpmValue = Math.max(0, Number(String(appConfig.cpm_anuncios || '4.5').replace(',', '.')) || 0);
   const estimatedAdRevenue = (adImpressions / 1000) * cpmValue;
   const localAdBreakdown = getLocalAdStats();
+  const dailyAdStats = getLocalDailyAdStats(7);
+  const hasDailyAdData = dailyAdStats.some((d) => d.impressions > 0);
+  const effectiveDailyAdStats = hasDailyAdData
+    ? dailyAdStats
+    : dailyAdStats.map((d, idx) =>
+        idx === dailyAdStats.length - 1 ? { ...d, impressions: adImpressions } : d
+      );
+  const maxDailyAdImpressions = Math.max(1, ...effectiveDailyAdStats.map((d) => d.impressions));
+  const adFormatRows = [
+    { key: 'preroll', label: 'Pre-roll (Recompensado)', count: localAdBreakdown.preroll, color: 'bg-rose-500' },
+    { key: 'interstitial', label: 'Interstitial', count: localAdBreakdown.interstitial, color: 'bg-amber-500' },
+    { key: 'banner', label: 'Banner', count: localAdBreakdown.banner, color: 'bg-sky-500' },
+    { key: 'midroll', label: 'Mid-roll', count: localAdBreakdown.midroll, color: 'bg-emerald-500' },
+    { key: 'postroll', label: 'Post-roll', count: localAdBreakdown.postroll, color: 'bg-violet-500' },
+  ];
+  const totalFormatAds = Math.max(1, localAdBreakdown.total);
   const filteredBuzonTickets = buzonTickets.filter(
     (t) => buzonFilter === 'Todos' || t.categoria === buzonFilter
   );
@@ -1732,7 +1749,7 @@ export default function AdminPanel({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div className="bg-black/40 border border-zinc-800 rounded-xl p-3">
               <p className="text-[11px] text-zinc-400">Anuncios recompensados vistos</p>
               <p className="text-xl font-black text-white mt-0.5">
@@ -1740,10 +1757,92 @@ export default function AdminPanel({
               </p>
             </div>
             <div className="bg-black/40 border border-zinc-800 rounded-xl p-3">
+              <p className="text-[11px] text-zinc-400">Ingreso estimado (CPM S/ {cpmValue.toFixed(2)})</p>
+              <p className="text-xl font-black text-emerald-400 mt-0.5">
+                S/ {estimatedAdRevenue.toFixed(2)}
+              </p>
+            </div>
+            <div className="bg-black/40 border border-zinc-800 rounded-xl p-3">
               <p className="text-[11px] text-zinc-400">ID de unidad activo</p>
               <p className="text-[11px] font-mono text-zinc-200 mt-1 break-all">
                 {REWARDED_AD_ID}
               </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {/* Gráfico de barras: últimos 7 días */}
+            <div className="bg-black/40 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <BarChart3 className="w-3.5 h-3.5 text-rose-400" />
+                  Impresiones AdMob (últimos 7 días)
+                </p>
+                <span className="text-[10px] text-zinc-500">
+                  {hasDailyAdData ? 'Historial diario' : 'Resumen actual'}
+                </span>
+              </div>
+              <div className="h-32 flex items-end justify-between gap-1.5 pt-3">
+                {effectiveDailyAdStats.map((day) => {
+                  const pct = Math.max(6, Math.round((day.impressions / maxDailyAdImpressions) * 100));
+                  const dayRev = ((day.impressions / 1000) * cpmValue).toFixed(2);
+                  return (
+                    <div
+                      key={day.date}
+                      title={`${day.date}: ${day.impressions} impresiones (Est. S/ ${dayRev})`}
+                      className="flex-1 flex flex-col items-center gap-1 h-full justify-end group"
+                    >
+                      <span className="text-[9px] text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                        {day.impressions}
+                      </span>
+                      <div className="w-full max-w-[28px] flex-1 flex items-end">
+                        <div
+                          style={{ height: `${day.impressions === 0 ? 4 : pct}%` }}
+                          className={`w-full rounded-t-md transition-all ${
+                            day.impressions > 0
+                              ? 'bg-gradient-to-t from-[#E50914] to-rose-400 group-hover:from-rose-500 group-hover:to-amber-300'
+                              : 'bg-zinc-800/70'
+                          }`}
+                        />
+                      </div>
+                      <span className="text-[9px] text-zinc-500 truncate max-w-full">
+                        {day.label}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Gráfico de distribución por formato */}
+            <div className="bg-black/40 border border-zinc-800 rounded-xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-white">Distribución por formato</p>
+                <span className="text-[10px] text-zinc-500">
+                  Total local: {localAdBreakdown.total.toLocaleString('es-PE')}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {adFormatRows.map((row) => {
+                  const pct = localAdBreakdown.total > 0 ? Math.round((row.count / totalFormatAds) * 100) : 0;
+                  return (
+                    <div key={row.key} className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-zinc-300">{row.label}</span>
+                        <span className="text-zinc-400 font-medium">
+                          {row.count} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-zinc-800 overflow-hidden">
+                        <div
+                          style={{ width: `${pct}%` }}
+                          className={`h-full rounded-full ${row.color} transition-all`}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
 

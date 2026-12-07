@@ -2,6 +2,7 @@ import { supabase } from './supabase';
 
 const EP_COUNTER_KEY = 'kronoanime_ad_ep_counter_v1';
 const AD_METRICS_KEY = 'kronoanime_ad_metrics_v1';
+const AD_DAILY_KEY = 'kronoanime_ad_daily_v1';
 const VIP_PAYMENTS_KEY = 'kronoanime_vip_payments_v1';
 
 export function recordEpisodePlayAndShouldShowInterstitial(isUserVip) {
@@ -58,6 +59,15 @@ export async function recordAdImpression(kind = 'banner', isUserVip = false) {
       updated.postroll +
       updated.interstitial;
     localStorage.setItem(AD_METRICS_KEY, JSON.stringify(updated));
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const rawDaily = localStorage.getItem(AD_DAILY_KEY);
+    const dailyMap = rawDaily ? JSON.parse(rawDaily) : {};
+    dailyMap[todayKey] = (Number(dailyMap[todayKey]) || 0) + 1;
+    const trimmedKeys = Object.keys(dailyMap).sort().slice(-14);
+    const trimmedDaily = {};
+    for (const k of trimmedKeys) trimmedDaily[k] = dailyMap[k];
+    localStorage.setItem(AD_DAILY_KEY, JSON.stringify(trimmedDaily));
   } catch {}
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) return;
@@ -84,6 +94,29 @@ export async function recordAdImpression(kind = 'banner', isUserVip = false) {
   } catch {
     // Tabla opcional; métricas locales siguen funcionando
   }
+}
+
+export function getLocalDailyAdStats(days = 7) {
+  let dailyMap = {};
+  try {
+    const raw = localStorage.getItem(AD_DAILY_KEY);
+    if (raw) dailyMap = JSON.parse(raw) || {};
+  } catch {}
+
+  const result = [];
+  const now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString('es-PE', { weekday: 'short', day: 'numeric' });
+    result.push({
+      date: key,
+      label,
+      impressions: Number(dailyMap[key]) || 0,
+    });
+  }
+  return result;
 }
 
 export async function fetchAdImpressionsCount() {
