@@ -20,6 +20,8 @@ function BottomNav({ activeTab, onChangeTab }) {
             <button
               key={tab.id}
               type="button"
+              aria-label={tab.label}
+              aria-current={active ? 'page' : undefined}
               onClick={() => onChangeTab(tab.id)}
               className="relative flex-1 flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-transform active:scale-95"
             >

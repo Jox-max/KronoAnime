@@ -105,8 +105,13 @@ export async function showRewardedAdForPlayback() {
       let earnedReward = false;
       let settled = false;
       const handles = [];
+      let safetyTimer = null;
 
       const cleanup = () => {
+        if (safetyTimer) {
+          clearTimeout(safetyTimer);
+          safetyTimer = null;
+        }
         handles.forEach((h) => {
           try {
             h?.remove?.();
@@ -123,6 +128,14 @@ export async function showRewardedAdForPlayback() {
         preloadRewardedAd();
         resolve(result);
       };
+
+      safetyTimer = setTimeout(() => {
+        finish({
+          unlocked: false,
+          reason: 'timeout',
+          message: 'El anuncio tardó demasiado en responder. Intenta de nuevo.',
+        });
+      }, 45000);
 
       Promise.all([
         AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {

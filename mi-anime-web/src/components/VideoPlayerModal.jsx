@@ -229,6 +229,9 @@ export default function VideoPlayerModal({
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
       if (e.key === 'Escape') {
         if (isLockedRef.current) {
           e.preventDefault();
@@ -236,6 +239,35 @@ export default function VideoPlayerModal({
           return;
         }
         handleClose();
+        return;
+      }
+
+      if (isLockedRef.current) return;
+
+      const video = videoRef.current;
+      if (e.key === ' ' || e.key === 'k' || e.key === 'K') {
+        e.preventDefault();
+        togglePlay();
+        resetHideTimer();
+      } else if (e.key === 'ArrowLeft' && video) {
+        e.preventDefault();
+        video.currentTime = Math.max(0, (video.currentTime || 0) - 10);
+        triggerToast('-10s');
+        resetHideTimer();
+      } else if (e.key === 'ArrowRight' && video) {
+        e.preventDefault();
+        const dur = Number.isFinite(video.duration) ? video.duration : Infinity;
+        video.currentTime = Math.min(dur, (video.currentTime || 0) + 10);
+        triggerToast('+10s');
+        resetHideTimer();
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFullscreenLandscape();
+      } else if ((e.key === 'm' || e.key === 'M') && video) {
+        e.preventDefault();
+        video.muted = !video.muted;
+        triggerToast(video.muted ? 'Silenciado' : 'Audio activado');
+        resetHideTimer();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
