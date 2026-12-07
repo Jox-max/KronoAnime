@@ -9,7 +9,7 @@ function TitleCard({ item, isWatchlisted, isDataSaver = false, onOpen, onToggleW
       onClick={() => onOpen(item)}
       onContextMenu={(e) => e.preventDefault()}
       style={{ touchAction: 'pan-x pan-y' }}
-      className="ka-card-perf group cursor-pointer bg-[#161616] border border-white/5 hover:border-white/20 rounded-lg overflow-hidden transition-colors duration-150 flex flex-col select-none"
+      className="ka-card-perf group cursor-pointer bg-[#141414] border border-white/10 hover:border-rose-500/40 rounded-xl overflow-hidden transition-all duration-200 hover:shadow-lg hover:shadow-black/70 active:scale-[0.98] flex flex-col select-none"
     >
       <div className="relative aspect-[2/3] w-full bg-[#242424] overflow-hidden">
         {item.imagen_url && !imgError ? (
@@ -21,7 +21,7 @@ function TitleCard({ item, isWatchlisted, isDataSaver = false, onOpen, onToggleW
             draggable={false}
             fetchPriority={isDataSaver ? 'low' : 'auto'}
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover pointer-events-none select-none"
+            className="w-full h-full object-cover pointer-events-none select-none transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 text-zinc-600 p-3 text-center">

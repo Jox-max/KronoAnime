@@ -10,7 +10,7 @@ const NAV_TABS = [
 
 function BottomNav({ activeTab, onChangeTab }) {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-black/95 backdrop-blur-md border-t border-white/10 px-2 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+    <nav className="fixed bottom-0 inset-x-0 z-40 bg-black/85 backdrop-blur-xl border-t border-white/10 px-2 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.6)]">
       <div className="max-w-lg mx-auto flex items-center justify-around gap-1">
         {NAV_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -21,17 +21,20 @@ function BottomNav({ activeTab, onChangeTab }) {
               key={tab.id}
               type="button"
               onClick={() => onChangeTab(tab.id)}
-              className="flex-1 flex flex-col items-center justify-center gap-1 py-0.5"
+              className="relative flex-1 flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-transform active:scale-95"
             >
+              {active && (
+                <span className="absolute -top-2 w-8 h-0.5 rounded-full bg-[#E50914] shadow-[0_0_8px_#E50914]" />
+              )}
               <Icon
-                className={`w-5 h-5 transition-colors ${
-                  active ? 'text-[#E50914]' : 'text-zinc-400'
+                className={`w-5 h-5 transition-all duration-200 ${
+                  active ? 'text-[#E50914] scale-110' : 'text-zinc-400'
                 }`}
                 strokeWidth={active ? 2.4 : 1.8}
               />
               <span
                 className={`text-[10px] leading-none transition-colors ${
-                  active ? 'font-bold text-[#E50914]' : 'font-medium text-zinc-400'
+                  active ? 'font-bold text-white' : 'font-medium text-zinc-400'
                 }`}
               >
                 {tab.label}
