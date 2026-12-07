@@ -6,6 +6,23 @@ import { recordAdImpression } from './adManager';
 export const REWARDED_AD_ID = 'ca-app-pub-9091447226602201/4672227693';
 
 const IS_TESTING_AD = false;
+const AD_PASS_KEY = 'kronoanime_ad_pass_until';
+const AD_PASS_DURATION_MS = 30 * 60 * 1000; // 30 minutos sin anuncios tras ver uno
+
+function hasActiveAdPass() {
+  try {
+    const until = Number.parseInt(localStorage.getItem(AD_PASS_KEY) || '0', 10);
+    return Number.isFinite(until) && Date.now() < until;
+  } catch {
+    return false;
+  }
+}
+
+function grantAdPass() {
+  try {
+    localStorage.setItem(AD_PASS_KEY, String(Date.now() + AD_PASS_DURATION_MS));
+  } catch {}
+}
 
 let initialized = false;
 let isPrepared = false;
@@ -63,6 +80,10 @@ export async function showRewardedAdForPlayback() {
     return { unlocked: true, reason: 'web' };
   }
 
+  if (hasActiveAdPass()) {
+    return { unlocked: true, reason: 'pass' };
+  }
+
   try {
     if (!initialized) {
       await AdMob.initialize({ initializeForTesting: IS_TESTING_AD });
@@ -106,6 +127,7 @@ export async function showRewardedAdForPlayback() {
       Promise.all([
         AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
           earnedReward = true;
+          grantAdPass();
           recordAdImpression('interstitial', false);
         }),
         AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {

@@ -6,7 +6,9 @@ import HomeView from './components/HomeView';
 import NetflixIntroSplash from './components/NetflixIntroSplash';
 import TitleCard from './components/TitleCard';
 import { removeSocialBarScript } from './lib/adManager';
-import { initAdMobAndPreload, showRewardedAdForPlayback } from './lib/admobService';
+import { initAdMobAndPreload, isNativeAndroid, showRewardedAdForPlayback } from './lib/admobService';
+import { App as CapacitorApp } from '@capacitor/app';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { DEMO_CATALOG, DEMO_CHAPTERS } from './lib/demoCatalog';
 import { loadThemePrefs, saveAndApplyTheme } from './lib/theme';
 import { saveProfilePrefs } from './lib/userProfilePrefs';
@@ -392,7 +394,45 @@ export default function App() {
 
   useEffect(() => {
     initAdMobAndPreload();
+    if (isNativeAndroid()) {
+      StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {});
+      StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+    }
   }, []);
+
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    let handle;
+    CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (playingChapterRef.current) {
+        setPlayingChapter(null);
+        return;
+      }
+      if (selectedTitleRef.current) {
+        setSelectedTitle(null);
+        return;
+      }
+      if (searchOpen) {
+        setSearchOpen(false);
+        setSearchQuery('');
+        return;
+      }
+      if (activeTab !== 'inicio') {
+        setActiveTab('inicio');
+        return;
+      }
+      if (canGoBack) {
+        window.history.back();
+      } else {
+        CapacitorApp.exitApp();
+      }
+    }).then((h) => {
+      handle = h;
+    });
+    return () => {
+      handle?.remove?.();
+    };
+  }, [activeTab, searchOpen]);
 
   const handleRequestPlayChapter = useCallback(async (chapter) => {
     if (typeof navigator !== "undefined" && !navigator.onLine) {

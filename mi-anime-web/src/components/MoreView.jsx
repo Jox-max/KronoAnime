@@ -348,6 +348,10 @@ export default function MoreView({
           </button>
         )}
       </div>
+
+      <p className="text-center text-[11px] text-zinc-600 pt-2">
+        KronoAnime · Versión 2.0.0
+      </p>
     </div>
   );
 }
