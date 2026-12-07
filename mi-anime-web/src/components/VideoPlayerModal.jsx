@@ -52,6 +52,9 @@ export default function VideoPlayerModal({
   disableAds = false,
   watermarkText = '',
   adConfig = null,
+  isMinimized = false,
+  onMinimize,
+  onMaximize,
   playerControlRef,
   onSaveProgress,
   onPlayChapter,
@@ -226,7 +229,9 @@ export default function VideoPlayerModal({
   useEffect(() => {
     if (!chapter) return undefined;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (!isMinimized) {
+      document.body.style.overflow = 'hidden';
+    }
 
     const handleKeyDown = (e) => {
       const tag = e.target?.tagName;
@@ -282,7 +287,7 @@ export default function VideoPlayerModal({
       cleanupAdNodes();
       flushVideoAndExitFullscreen();
     };
-  }, [chapter, handleClose, resetHideTimer, flushVideoAndExitFullscreen, triggerToast]);
+  }, [chapter, isMinimized, handleClose, resetHideTimer, flushVideoAndExitFullscreen, triggerToast]);
 
   const source = useMemo(
     () => parseVideoSource(chapter?.video_url),
@@ -640,15 +645,40 @@ export default function VideoPlayerModal({
       <div
         ref={containerRef}
         onContextMenu={(e) => e.preventDefault()}
-        style={{ width: '100vw', height: '100dvh' }}
-        className="fixed inset-0 w-screen h-dvh z-50 bg-black flex flex-col overflow-hidden overscroll-contain select-none"
+        style={isMinimized ? undefined : { width: '100vw', height: '100dvh' }}
+        onClick={isMinimized ? () => onMaximize?.() : undefined}
+        className={
+          isMinimized
+            ? 'fixed bottom-20 right-3 z-50 w-56 aspect-video rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-black flex flex-col select-none cursor-pointer'
+            : 'fixed inset-0 w-screen h-dvh z-50 bg-black flex flex-col overflow-hidden overscroll-contain select-none'
+        }
       >
-        {!isLocked && (
+        {isMinimized && (
+          <div className="absolute inset-0 z-20 flex flex-col justify-between p-1.5 bg-gradient-to-t from-black/70 via-transparent to-black/50 pointer-events-none">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                aria-label="Cerrar mini reproductor"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleClose();
+                }}
+                className="pointer-events-auto w-6 h-6 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-rose-600 transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <p className="text-[10px] font-medium text-white/90 truncate px-1">
+              {formattedTitle}
+            </p>
+          </div>
+        )}
+        {!isLocked && !isMinimized && (
           <header className="shrink-0 h-12 sm:h-14 px-3 sm:px-5 bg-[#0A0A0A]/95 border-b border-white/10 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
-                onClick={handleClose}
+                onClick={onMinimize || handleClose}
                 className="p-2 rounded-xl hover:bg-white/10 text-white transition"
                 aria-label="Volver"
               >
@@ -781,7 +811,11 @@ export default function VideoPlayerModal({
       ref={containerRef}
       onContextMenu={(e) => e.preventDefault()}
       style={{ width: '100vw', height: '100dvh' }}
-      className="fixed inset-0 w-screen h-dvh z-50 bg-black select-none overflow-hidden flex items-center justify-center overscroll-contain"
+      className={
+        isMinimized
+          ? 'fixed bottom-20 right-3 z-50 w-56 aspect-video rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-black select-none cursor-pointer'
+          : 'fixed inset-0 w-screen h-dvh z-50 bg-black select-none overflow-hidden flex items-center justify-center overscroll-contain'
+      }
     >
       <video
         ref={videoRef}
@@ -915,14 +949,38 @@ export default function VideoPlayerModal({
       )}
 
       {/* Barra superior limpia (sin textos técnicos ni botones extra) */}
-      {!isLocked && showControls && !activeAdCut && (
+      {isMinimized && (
+        <div
+          onClick={() => onMaximize?.()}
+          className="absolute inset-0 z-30 flex flex-col justify-between p-1.5 bg-gradient-to-t from-black/75 via-transparent to-black/50 cursor-pointer"
+        >
+          <div className="flex justify-end">
+            <button
+              type="button"
+              aria-label="Cerrar mini reproductor"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleClose();
+              }}
+              className="w-6 h-6 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-rose-600 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="text-[10px] font-medium text-white/90 truncate px-1">
+            {formattedTitle}
+          </p>
+        </div>
+      )}
+
+      {!isLocked && !isMinimized && showControls && !activeAdCut && (
         <div
           onClick={(e) => e.stopPropagation()}
           className="absolute top-0 inset-x-0 z-20 bg-gradient-to-b from-black/85 via-black/40 to-transparent pt-[max(0.75rem,env(safe-area-inset-top))] pb-7 px-4 flex items-center gap-3"
         >
           <button
             type="button"
-            onClick={handleClose}
+            onClick={onMinimize || handleClose}
             className="p-2 rounded-full hover:bg-white/10 text-white active:scale-95 transition"
             aria-label="Volver"
           >
@@ -980,7 +1038,7 @@ export default function VideoPlayerModal({
         </div>
       )}
 
-      {!isLocked && showControls && !activeAdCut && !source.isEmbed && skipIntroButton && currentTime < 150 && (
+      {!isLocked && !isMinimized && showControls && !activeAdCut && !source.isEmbed && skipIntroButton && currentTime < 150 && (
         <button
           type="button"
           onClick={(e) => {
@@ -995,7 +1053,31 @@ export default function VideoPlayerModal({
       )}
 
       {/* Panel inferior: Barra de progreso + UNA SOLA FILA con los 5 controles exactos */}
-      {!isLocked && showControls && !activeAdCut && (
+      {isMinimized && (
+        <div
+          onClick={() => onMaximize?.()}
+          className="absolute inset-0 z-30 flex flex-col justify-between p-1.5 bg-gradient-to-t from-black/75 via-transparent to-black/50 cursor-pointer"
+        >
+          <div className="flex justify-end">
+            <button
+              type="button"
+              aria-label="Cerrar mini reproductor"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleClose();
+              }}
+              className="w-6 h-6 rounded-full bg-black/75 text-white flex items-center justify-center hover:bg-rose-600 transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="text-[10px] font-medium text-white/90 truncate px-1">
+            {formattedTitle}
+          </p>
+        </div>
+      )}
+
+      {!isLocked && !isMinimized && showControls && !activeAdCut && (
         <div
           onClick={(e) => e.stopPropagation()}
           className="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] px-4 space-y-3"

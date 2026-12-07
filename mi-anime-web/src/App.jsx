@@ -95,6 +95,7 @@ export default function App() {
   const [titleChapters, setTitleChapters] = useState([]);
   const [loadingChapters, setLoadingChapters] = useState(false);
   const [playingChapter, setPlayingChapter] = useState(null);
+  const [isPlayerMinimized, setIsPlayerMinimized] = useState(false);
 
   const selectedTitleRef = useRef(null);
   const playingChapterRef = useRef(null);
@@ -468,6 +469,7 @@ export default function App() {
       pushHistoryState({ modal: 'player', id: chapter?.id || null });
     }
     setPlayingChapter(chapter);
+    setIsPlayerMinimized(false);
   }, [isAdmin, pushHistoryState]);
 
   const handleOpenTitle = useCallback(async (item, { autoPlayChapterId = null, autoPlayFirst = false } = {}) => {
@@ -589,6 +591,7 @@ export default function App() {
   const handleClosePlayerModal = useCallback(() => {
     playerControlRef.current?.pauseAndSaveProgress?.();
     setPlayingChapter(null);
+    setIsPlayerMinimized(false);
     if (typeof window !== 'undefined' && window.history?.state?.modal === 'player') {
       skipNextPopRef.current += 1;
       try {
@@ -641,6 +644,7 @@ export default function App() {
 
   useEffect(() => {
     navSnapshotRef.current = {
+      isPlayerMinimized,
       playingChapter,
       showSupportJoxModal,
       selectedTitle,
@@ -684,16 +688,16 @@ export default function App() {
 
       const snap = navSnapshotRef.current;
 
-      if (snap.playingChapter) {
+      if (snap.playingChapter && !snap.isPlayerMinimized) {
         // Mientras la pantalla del reproductor esté bloqueada con el candado, no funciona el gesto atrás
         if (playerControlRef.current?.isLocked?.()) {
           pushHistoryState({ modal: 'player', id: snap.playingChapter?.id || null });
           playerControlRef.current?.notifyLocked?.();
           return;
         }
-        // Guardar progreso síncronamente y pausar antes de desmontar VideoPlayerModal
-        playerControlRef.current?.pauseAndSaveProgress?.();
-        setPlayingChapter(null);
+        // Minimizar al mini-reproductor flotante en lugar de cerrar
+        setIsPlayerMinimized(true);
+        ensureBaseGuard();
         return;
       }
 
@@ -1600,6 +1604,9 @@ export default function App() {
             disableAds={isAdmin}
             watermarkText={user ? `${displayName} · ${String(user.id).slice(0, 6)}` : ''}
             adConfig={isAdmin ? null : liveAppConfig}
+            isMinimized={isPlayerMinimized}
+            onMinimize={() => setIsPlayerMinimized(true)}
+            onMaximize={() => setIsPlayerMinimized(false)}
             playerControlRef={playerControlRef}
             onSaveProgress={handleSaveChapterProgress}
             onPlayChapter={handleRequestPlayChapter}
