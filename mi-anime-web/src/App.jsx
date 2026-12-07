@@ -1143,10 +1143,10 @@ export default function App() {
     if (!authReady) return undefined;
     const fadeTimer = setTimeout(() => {
       setIntroState((prev) => (prev === 'visible' ? 'fading' : prev));
-    }, 950);
+    }, 2600);
     const doneTimer = setTimeout(() => {
       setIntroState('done');
-    }, 1250);
+    }, 3100);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(doneTimer);
