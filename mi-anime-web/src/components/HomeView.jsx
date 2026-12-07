@@ -179,7 +179,7 @@ function HomeView({
                 className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors inline-flex items-center gap-1 ${
                   genreFilter !== 'Todos' || showCategories
                     ? 'bg-white/15 text-white border-white/50'
-                    : 'bg-transparent text-zinc-200 border-white/25 hover:border-white/50'
+                    : 'bg-zinc-900/90 text-zinc-100 border-white/25 hover:border-white/50'
                 }`}
               >
                 {genreFilter !== 'Todos' ? genreFilter : 'Categorías'}

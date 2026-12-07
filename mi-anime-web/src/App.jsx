@@ -1133,7 +1133,7 @@ export default function App() {
           }
         }
       }}
-      className="min-h-screen bg-white text-zinc-900 select-none"
+      className="min-h-screen bg-[#0a0a0a] text-white select-none"
     >
       {introState !== 'done' && (
         <NetflixIntroSplash fading={introState === 'fading'} />
@@ -1153,7 +1153,7 @@ export default function App() {
             <span className="w-8 h-8 rounded-md bg-[#E50914] text-white font-black text-lg flex items-center justify-center leading-none shrink-0">
               K
             </span>
-            <span className="font-black text-base tracking-tight text-zinc-900">
+            <span className="font-black text-base tracking-tight text-white">
               Krono<span className="text-[#E50914]">Anime</span>
             </span>
           </button>
