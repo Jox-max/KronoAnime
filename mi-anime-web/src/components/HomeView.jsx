@@ -237,7 +237,7 @@ function HomeView({
           {!searchQuery && (
             <div className="pt-1 pb-0.5">
               <p className="text-xs font-medium text-zinc-500">Good Morning,</p>
-              <h1 className="text-2xl font-black tracking-tight text-zinc-900 leading-tight">
+              <h1 className="text-2xl font-black tracking-tight text-white leading-tight">
                 {displayName || 'KronoUser'}
               </h1>
               <p className="text-xs text-zinc-400 mt-0.5">What&apos;s your next story?</p>

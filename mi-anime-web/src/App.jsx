@@ -70,6 +70,7 @@ export default function App() {
   const [isOffline, setIsOffline] = useState(() => typeof navigator !== "undefined" ? !navigator.onLine : false);
   const [offlineVideoAlert, setOfflineVideoAlert] = useState(false);
   const [adRewardAlert, setAdRewardAlert] = useState(null);
+  const [updateAvailable, setUpdateAvailable] = useState(null);
   const [liveAppConfig, setLiveAppConfig] = useState(null);
   const [watchHistoryState, setWatchHistoryState] = useState(() => loadWatchHistory());
   const [isGuest, setIsGuest] = useState(false);
@@ -398,6 +399,19 @@ export default function App() {
       StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {});
       StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
     }
+    // Comprobar si hay una nueva versión semántica en GitHub Releases (ej. v2.1.0)
+    fetch('https://api.github.com/repos/Jox-max/KronoAnime/releases/latest')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const tag = String(data?.tag_name || '').replace(/^v/i, '').trim();
+        if (tag && /^\d+\.\d+/.test(tag) && tag !== '2.0.0') {
+          setUpdateAvailable({
+            version: tag,
+            url: 'https://github.com/Jox-max/KronoAnime/releases/latest/download/app-debug.apk',
+          });
+        }
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -1311,6 +1325,31 @@ export default function App() {
       {isOffline && (
         <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 py-1.5 text-center text-[11px] font-medium text-amber-300">
           Modo sin conexión · Puedes explorar la app, pero necesitas internet para ver videos
+        </div>
+      )}
+
+      {updateAvailable && (
+        <div className="bg-[#E50914]/15 border-b border-[#E50914]/30 px-4 py-2 flex items-center justify-between gap-2 text-xs">
+          <span className="text-zinc-100">
+            Nueva versión <strong>v{updateAvailable.version}</strong> disponible
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={updateAvailable.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1 rounded-md bg-[#E50914] text-white font-bold"
+            >
+              Actualizar
+            </a>
+            <button
+              type="button"
+              onClick={() => setUpdateAvailable(null)}
+              className="text-zinc-400 hover:text-white px-1"
+            >
+              ✕
+            </button>
+          </div>
         </div>
       )}
 
