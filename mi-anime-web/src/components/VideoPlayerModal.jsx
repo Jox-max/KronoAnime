@@ -886,7 +886,7 @@ export default function VideoPlayerModal({
       {!isLocked && showControls && !activeAdCut && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-0 inset-x-0 z-20 bg-gradient-to-b from-black/85 via-black/40 to-transparent pt-3 pb-7 px-4 flex items-center gap-3"
+          className="absolute top-0 inset-x-0 z-20 bg-gradient-to-b from-black/85 via-black/40 to-transparent pt-[max(0.75rem,env(safe-area-inset-top))] pb-7 px-4 flex items-center gap-3"
         >
           <button
             type="button"
@@ -966,7 +966,7 @@ export default function VideoPlayerModal({
       {!isLocked && showControls && !activeAdCut && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-6 pb-4 px-4 space-y-3"
+          className="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-6 pb-[max(1rem,env(safe-area-inset-bottom))] px-4 space-y-3"
         >
           <div className="flex items-center gap-3">
             <span className="text-[11px] font-mono text-zinc-300 w-12 text-right">

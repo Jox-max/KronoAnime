@@ -1,12 +1,11 @@
 import { Capacitor } from '@capacitor/core';
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
+import { recordAdImpression } from './adManager';
 
-// ID de prueba oficial de Google (usar durante desarrollo/pruebas sin riesgo de baneo)
-export const REWARDED_AD_ID = 'ca-app-pub-3940256099942544/5224354917';
-// ID real de producción (descomentar antes de compilar el APK final):
-// export const REWARDED_AD_ID = 'ca-app-pub-9091447226602201/4672227693';
+// ID real de producción de Google AdMob
+export const REWARDED_AD_ID = 'ca-app-pub-9091447226602201/4672227693';
 
-const IS_TESTING_AD = true;
+const IS_TESTING_AD = false;
 
 let initialized = false;
 let isPrepared = false;
@@ -107,6 +106,7 @@ export async function showRewardedAdForPlayback() {
       Promise.all([
         AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
           earnedReward = true;
+          recordAdImpression('interstitial', false);
         }),
         AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
           if (earnedReward) {
