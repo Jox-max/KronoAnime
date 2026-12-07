@@ -810,7 +810,7 @@ export default function VideoPlayerModal({
     <div
       ref={containerRef}
       onContextMenu={(e) => e.preventDefault()}
-      style={{ width: '100vw', height: '100dvh' }}
+      style={isMinimized ? undefined : { width: '100vw', height: '100dvh' }}
       className={
         isMinimized
           ? 'fixed bottom-20 right-3 z-50 w-56 aspect-video rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-black select-none cursor-pointer'
