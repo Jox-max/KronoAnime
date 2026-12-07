@@ -400,19 +400,21 @@ export default function App() {
       return;
     }
 
-    const adResult = await showRewardedAdForPlayback();
-    if (!adResult.unlocked) {
-      setAdRewardAlert(
-        adResult.message || 'Debes ver el anuncio completo para desbloquear el video.'
-      );
-      return;
+    if (!isAdmin) {
+      const adResult = await showRewardedAdForPlayback();
+      if (!adResult.unlocked) {
+        setAdRewardAlert(
+          adResult.message || 'Debes ver el anuncio completo para desbloquear el video.'
+        );
+        return;
+      }
     }
 
     if (!playingChapterRef.current) {
       pushHistoryState({ modal: 'player', id: chapter?.id || null });
     }
     setPlayingChapter(chapter);
-  }, [pushHistoryState]);
+  }, [isAdmin, pushHistoryState]);
 
   const handleOpenTitle = useCallback(async (item, { autoPlayChapterId = null, autoPlayFirst = false } = {}) => {
     if (!item) return;
