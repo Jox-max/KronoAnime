@@ -10,7 +10,7 @@ const NAV_TABS = [
 
 function BottomNav({ activeTab, onChangeTab }) {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 px-2 pt-2 pb-2.5">
+    <nav className="fixed bottom-0 inset-x-0 z-40 bg-black/95 backdrop-blur-md border-t border-white/10 px-2 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
       <div className="max-w-lg mx-auto flex items-center justify-around gap-1">
         {NAV_TABS.map((tab) => {
           const Icon = tab.icon;

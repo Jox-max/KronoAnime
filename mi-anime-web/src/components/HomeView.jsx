@@ -164,7 +164,7 @@ function HomeView({
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                     active
                       ? 'bg-white text-black border-white'
-                      : 'bg-transparent text-zinc-200 border-white/25 hover:border-white/50'
+                      : 'bg-zinc-900/90 text-zinc-100 border-white/25 hover:border-white/50'
                   }`}
                 >
                   {pill.label}
