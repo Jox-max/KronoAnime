@@ -28,7 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import AdsterraStatsPanel from './AdsterraStatsPanel';
+import { REWARDED_AD_ID } from '../lib/admobService';
 import {
   fetchAdImpressionsCount,
   getLocalAdStats,
@@ -1717,7 +1717,45 @@ export default function AdminPanel({
           </div>
         </div>
 
-        <AdsterraStatsPanel isAdmin={isAdmin} />
+        <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                Monetización Google AdMob
+              </h3>
+              <p className="text-[11px] text-zinc-400 mt-0.5">
+                Anuncios recompensados completados por usuarios en Android
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Producción activa
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="bg-black/40 border border-zinc-800 rounded-xl p-3">
+              <p className="text-[11px] text-zinc-400">Anuncios recompensados vistos</p>
+              <p className="text-xl font-black text-white mt-0.5">
+                {adImpressions.toLocaleString('es-PE')}
+              </p>
+            </div>
+            <div className="bg-black/40 border border-zinc-800 rounded-xl p-3">
+              <p className="text-[11px] text-zinc-400">ID de unidad activo</p>
+              <p className="text-[11px] font-mono text-zinc-200 mt-1 break-all">
+                {REWARDED_AD_ID}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="https://admob.google.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2 rounded-xl bg-[#E50914] hover:bg-[#f40612] text-white text-xs font-bold transition-colors"
+          >
+            Ver ingresos reales en AdMob
+          </a>
+        </div>
       </section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
