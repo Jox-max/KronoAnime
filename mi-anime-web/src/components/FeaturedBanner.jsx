@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Info, Play, Plus } from 'lucide-react';
+import { Check, Info, Play, Plus } from 'lucide-react';
 
 function FeaturedBanner({
   item,
@@ -66,33 +66,6 @@ function FeaturedBanner({
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent pointer-events-none" />
-
-        {slides.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handlePrev();
-              }}
-              aria-label="Destacado anterior"
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white flex items-center justify-center transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleNext();
-              }}
-              aria-label="Siguiente destacado"
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white flex items-center justify-center transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </>
-        )}
 
         <div className="relative z-10 w-full px-5 sm:px-7 pb-5 pt-16 flex flex-col items-start text-left space-y-2">
           <div className="inline-flex items-center gap-1.5">
