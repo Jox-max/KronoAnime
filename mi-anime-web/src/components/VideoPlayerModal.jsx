@@ -228,10 +228,14 @@ export default function VideoPlayerModal({
 
   useEffect(() => {
     if (!chapter) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    if (!isMinimized) {
-      document.body.style.overflow = 'hidden';
-    }
+    document.body.style.overflow = isMinimized ? '' : 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [chapter, isMinimized]);
+
+  useEffect(() => {
+    if (!chapter) return undefined;
 
     const handleKeyDown = (e) => {
       const tag = e.target?.tagName;
@@ -279,7 +283,6 @@ export default function VideoPlayerModal({
     resetHideTimer();
 
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
       if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -287,7 +290,7 @@ export default function VideoPlayerModal({
       cleanupAdNodes();
       flushVideoAndExitFullscreen();
     };
-  }, [chapter, isMinimized, handleClose, resetHideTimer, flushVideoAndExitFullscreen, triggerToast]);
+  }, [chapter, handleClose, resetHideTimer, flushVideoAndExitFullscreen, triggerToast]);
 
   const source = useMemo(
     () => parseVideoSource(chapter?.video_url),
