@@ -88,6 +88,9 @@ export default function VideoPlayerModal({
   const [playbackRate, setPlaybackRate] = useState(1);
   const [showRemainingTime, setShowRemainingTime] = useState(false);
   const [episodesDrawerOpen, setEpisodesDrawerOpen] = useState(false);
+  const [miniPos, setMiniPos] = useState(null);
+  const dragRef = useRef(null);
+  const didDragRef = useRef(false);
 
   // Pre-roll máximo de 30 segundos cada vez que se inicia cualquier episodio
   const [activeAdCut, setActiveAdCut] = useState(null);
@@ -233,6 +236,20 @@ export default function VideoPlayerModal({
       document.body.style.overflow = '';
     };
   }, [chapter, isMinimized]);
+
+  useEffect(() => {
+    if (!chapter) return undefined;
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        const v = videoRef.current;
+        if (v && !v.paused && document.pictureInPictureEnabled && !document.pictureInPictureElement) {
+          v.requestPictureInPicture?.().catch(() => {});
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, [chapter]);
 
   useEffect(() => {
     if (!chapter) return undefined;
@@ -590,7 +607,6 @@ export default function VideoPlayerModal({
               autoPlay
               playsInline
               controlsList="nodownload noplaybackrate"
-              disablePictureInPicture
               onContextMenu={(e) => e.preventDefault()}
               onEnded={finishAdCut}
               onError={finishAdCut}
@@ -809,14 +825,59 @@ export default function VideoPlayerModal({
 
   const progressPercent = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
+  const handleMiniPointerDown = (e) => {
+    if (!isMinimized) return;
+    if (e.target.closest('button')) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    didDragRef.current = false;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: rect.left,
+      origY: rect.top,
+      width: rect.width,
+      height: rect.height,
+    };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+
+  const handleMiniPointerMove = (e) => {
+    if (!isMinimized || !dragRef.current) return;
+    const dx = e.clientX - dragRef.current.startX;
+    const dy = e.clientY - dragRef.current.startY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+      didDragRef.current = true;
+    }
+    const maxX = Math.max(0, window.innerWidth - dragRef.current.width);
+    const maxY = Math.max(0, window.innerHeight - dragRef.current.height);
+    const nextX = Math.min(maxX, Math.max(0, dragRef.current.origX + dx));
+    const nextY = Math.min(maxY, Math.max(0, dragRef.current.origY + dy));
+    setMiniPos({ x: nextX, y: nextY });
+  };
+
+  const handleMiniPointerUp = () => {
+    dragRef.current = null;
+  };
+
   return (
     <div
       ref={containerRef}
       onContextMenu={(e) => e.preventDefault()}
-      style={isMinimized ? undefined : { width: '100vw', height: '100dvh' }}
+      onPointerDown={handleMiniPointerDown}
+      onPointerMove={handleMiniPointerMove}
+      onPointerUp={handleMiniPointerUp}
+      onPointerCancel={handleMiniPointerUp}
+      style={
+        isMinimized
+          ? miniPos
+            ? { left: `${miniPos.x}px`, top: `${miniPos.y}px`, touchAction: 'none' }
+            : { touchAction: 'none' }
+          : { width: '100vw', height: '100dvh' }
+      }
       className={
         isMinimized
-          ? 'fixed bottom-20 right-3 z-50 w-56 aspect-video rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-black select-none cursor-pointer'
+          ? `fixed ${miniPos ? '' : 'bottom-20 right-3'} z-50 w-56 aspect-video rounded-xl overflow-hidden shadow-2xl border border-white/20 bg-black select-none cursor-grab active:cursor-grabbing`
           : 'fixed inset-0 w-screen h-dvh z-50 bg-black select-none overflow-hidden flex items-center justify-center overscroll-contain'
       }
     >
@@ -828,7 +889,6 @@ export default function VideoPlayerModal({
         autoPlay={!activeAdCut}
         playsInline
         controlsList="nodownload noplaybackrate"
-        disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
         onTimeUpdate={(e) => {
           const t = e.currentTarget.currentTime;
@@ -954,7 +1014,9 @@ export default function VideoPlayerModal({
       {/* Barra superior limpia (sin textos técnicos ni botones extra) */}
       {isMinimized && (
         <div
-          onClick={() => onMaximize?.()}
+          onClick={() => {
+            if (!didDragRef.current) onMaximize?.();
+          }}
           className="absolute inset-0 z-30 flex flex-col justify-between p-1.5 bg-gradient-to-t from-black/75 via-transparent to-black/50 cursor-pointer"
         >
           <div className="flex justify-end">
@@ -1058,7 +1120,9 @@ export default function VideoPlayerModal({
       {/* Panel inferior: Barra de progreso + UNA SOLA FILA con los 5 controles exactos */}
       {isMinimized && (
         <div
-          onClick={() => onMaximize?.()}
+          onClick={() => {
+            if (!didDragRef.current) onMaximize?.();
+          }}
           className="absolute inset-0 z-30 flex flex-col justify-between p-1.5 bg-gradient-to-t from-black/75 via-transparent to-black/50 cursor-pointer"
         >
           <div className="flex justify-end">
